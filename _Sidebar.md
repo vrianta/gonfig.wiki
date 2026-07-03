@@ -9,10 +9,6 @@
 - [[Examples]]
 - [[Struct Tags]]
 - [[Supported Types]]
-- [[Environment Variables]]
-- [[Command-Line Arguments]]
-- [[Required Fields]]
-- [[Error Handling]]
 
 ## Reference
 
