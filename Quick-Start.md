@@ -1,152 +1,229 @@
-## How to import it
+This guide walks through creating your first configuration using Gonfig.
 
-Run the bellow command to import it in your project
+By the end of this guide, you'll know how to:
 
-```bash
-go get github.com/vrianta/gonfig/v1
-```
+- Define a configuration struct
+- Load values from environment variables
+- Read command-line arguments
+- Use default values
+- Validate required fields
 
-To use this you have to import it
+---
 
-```go
-import (
-    gonfig "github.com/vrianta/gonfig/v1"
-)
-```
+# Step 1: Define Your Configuration
 
-## Usage
+Create a struct that represents your application's configuration.
 
 ```go
 package main
 
 import (
-    "fmt"
-    gonfig "github.com/vrianta/gonfig/v1"
+	gonfig "github.com/vrianta/gonfig/v1"
 )
 
-var Flags = gonfig.New[struct {
-	Host   string `env:"APP_HOST" arg:"host" default:"localhost"`
+var Config = gonfig.New[struct {
+	Host   string `env:"APP_HOST" default:"localhost"`
 	Port   int    `env:"APP_PORT" default:"8080"`
 	Debug  bool   `arg:"debug" default:"false"`
-	ApiKey string `env:"APP_API_KEY" arg:"apikey" required:""`
-}](true) // true means crash if any error came
+	ApiKey string `env:"APP_API_KEY" required:"true"`
+}](true)
+```
+
+Each field is configured using struct tags.
+
+| Tag | Purpose |
+|------|---------|
+| `env` | Read from an environment variable |
+| `arg` | Read from a command-line argument |
+| `default` | Use a fallback value |
+| `required` | Ensure the field is populated |
+
+---
+
+# Step 2: Use the Configuration
+
+Once `gonfig.New()` has been called, the configuration is ready to use.
+
+```go
+package main
+
+import "fmt"
 
 func main() {
-	fmt.Println(Flags.Host)
+	fmt.Println("Host:", Config.Host)
+	fmt.Println("Port:", Config.Port)
+	fmt.Println("Debug:", Config.Debug)
+	fmt.Println("API Key:", Config.ApiKey)
 }
 ```
 
-## Available Tags
+No additional parsing is required.
 
-### `env`
+---
 
-Reads a value from an environment variable.
+# Step 3: Set Environment Variables
 
-- Syntax: `` `env:"ENV_NAME"` ``
-- Behavior: if the environment variable exists and contains a value, it is parsed and assigned to the field.
-- Supported target types: `string`, `bool`, signed/unsigned integers, `float32`/`float64`, and `time.Duration`.
+Export the environment variables before running your application.
 
-### `arg`
+### Linux/macOS
 
-Reads a value from command-line arguments.
+```bash
+export APP_HOST=example.com
+export APP_PORT=9000
+export APP_API_KEY=my-secret-key
+```
 
-- Syntax: `` `arg:"flag"` ``
-- Supported CLI forms:
-  - `--flag=value`
-  - `-flag=value`
-  - `--flag value`
-  - `-flag value`
-  - boolean flags without explicit values are treated as `true`
-- Supported target types: `string`, `bool`, signed/unsigned integers, `float32`/`float64`, and `time.Duration`.
+### Windows (PowerShell)
 
-### `default`
+```powershell
+$env:APP_HOST="example.com"
+$env:APP_PORT="9000"
+$env:APP_API_KEY="my-secret-key"
+```
 
-Provides a fallback value when neither `env` nor `arg` supplies a value.
+---
 
-- Syntax: `` `default:"value"` ``
-- Behavior: if earlier tags do not populate the field, `default` is assigned.
-- Supported target types: `string`, `bool`, signed/unsigned integers, `float32`/`float64`, and `time.Duration`.
+# Step 4: Run the Application
 
-### `required`
+Run your application normally.
 
-Ensures a field has a non-zero value after parsing.
+```bash
+go run .
+```
 
-- Syntax: `` `required:"true"` `` or simply `` `required:""` ``
-- Behavior: if the field remains zero-valued after parsing, `Parse` returns an error or panics when `crashOnFail` is `true`.
+Output:
 
-## Behavior
+```text
+Host: example.com
+Port: 9000
+Debug: false
+API Key: my-secret-key
+```
 
-`Parse[T any](ctx *T, crashOnFail bool)` expects a non-nil pointer to a struct.
+---
 
-Processing order inside each struct field:
+# Step 5: Override Values Using Command-Line Arguments
 
-1. `env`
-2. `arg`
-3. `default`
-4. `required`
+Values provided through command-line arguments override default values.
 
-Nested structs are processed recursively.
+Example:
 
-### Error handling
+```bash
+go run . --debug
+```
 
-- Passing `nil` or a pointer to a non-struct returns an error.
-- Unexported fields cause an error because they cannot be set by reflection.
-- If `required` is present and the field is still zero-valued, `Parse` returns an error.
-- If `crashOnFail` is `true`, the missing required field causes a panic instead.
+Output:
 
-## Examples
+```text
+Debug: true
+```
 
-### Environment variables
+You can also provide explicit values.
+
+```bash
+go run . --debug=false
+```
+
+or
+
+```bash
+go run . --debug true
+```
+
+---
+
+# Step 6: Default Values
+
+If a value is not provided through an environment variable or command-line argument, Gonfig uses the value from the `default` tag.
 
 ```go
+Port int `default:"8080"`
+```
+
+If `APP_PORT` is not defined, the resulting value will be:
+
+```text
+8080
+```
+
+---
+
+# Step 7: Required Fields
+
+Some configuration values should always be provided.
+
+Mark them as required.
+
+```go
+ApiKey string `env:"APP_API_KEY" required:"true"`
+```
+
+If the field remains empty after processing all tags, Gonfig reports an error or panics depending on the `crashOnFail` argument passed to `gonfig.New()`.
+
+---
+
+# Tag Processing Order
+
+Each field is processed in the following order:
+
+1. Read from `env`
+2. Read from `arg`
+3. Apply `default`
+4. Validate `required`
+
+This ensures that default values are only used when no value has already been provided.
+
+---
+
+# Complete Example
+
+```go
+package main
+
+import (
+	"fmt"
+
+	gonfig "github.com/vrianta/gonfig/v1"
+)
+
 var Config = gonfig.New[struct {
-    ApiKey string `env:"APP_API_KEY" required:"true"`
-    Host   string `env:"APP_HOST" default:"localhost"`
+	Host   string `env:"APP_HOST" default:"localhost"`
+	Port   int    `env:"APP_PORT" default:"8080"`
+	Debug  bool   `arg:"debug" default:"false"`
+	ApiKey string `env:"APP_API_KEY" required:"true"`
 }](true)
+
+func main() {
+	fmt.Printf(
+		"Server starting at %s:%d (debug=%t)\n",
+		Config.Host,
+		Config.Port,
+		Config.Debug,
+	)
+}
 ```
 
-If `APP_API_KEY` is set and `APP_HOST` is not, the result is:
+Run the application:
 
-- `ApiKey` from environment
-- `Host` = `localhost`
-
-### Command-line arguments
-
-```go
-var Config = gonfig.New[struct {
-    Verbose bool `arg:"verbose" default:"false"`
-}](true)
+```bash
+export APP_API_KEY=my-secret-key
+go run . --debug
 ```
 
-Supported CLI forms:
+Output:
 
-- `./app --verbose`
-- `./app --verbose=true`
-- `./app -verbose true`
-
-### Default values
-
-```go
-var Config = gonfig.New[struct {
-    Mode string `default:"production"`
-}](true);
+```text
+Server starting at localhost:8080 (debug=true)
 ```
 
-If no `env` or `arg` value is provided, `Mode` becomes `production`.
+---
 
-### Required fields
+# What's Next?
 
-```go
-var Config = gonfig.New[struct {
-    ApiKey string `env:"APP_API_KEY" required:"true"`
-}](true)
-```
+Now that you've created your first configuration, continue with the following guides:
 
-If `APP_API_KEY` is missing, `Parse(cfg, false)` returns an error.
-
-## Notes
-
-- Tag processing only affects exported struct fields.
-- `time.Duration` strings must use Go duration syntax, e.g. `"30s"` or `"5m"`.
-- If both `env` and `arg` are configured for a field, the library tries `env` first, then `arg`, then `default`.
-- `required` validation is evaluated after all tag parsing.
+- **Configuration Tags** – Learn how each struct tag works.
+- **Environment Variables** – Load configuration from your environment.
+- **Command-line Arguments** – Configure your application using CLI flags.
+- **Default Values** – Provide sensible fallback values.
+- **Required Fields** – Validate mandatory configuration.
