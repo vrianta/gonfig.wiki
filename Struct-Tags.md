@@ -1,10 +1,56 @@
-Gonfig uses standard Go struct tags to control how values are loaded and initialized.
+Struct tags are the primary way to control how Gonfig populates your struct.
+
+They allow you to define:
+
+- Configuration keys
+- Default values
+- Environment variable names
+- Command-line arguments
+- Required fields
+
+Gonfig reads these tags automatically and applies them in the correct order.
 
 ---
 
-## `default`
+# Available Tags
 
-The `default` tag defines the value used when no value is provided by any source.
+| Tag | Description |
+|------|-------------|
+| `config` | Configuration key name. |
+| `default` | Default value when nothing else provides one. |
+| `env` | Environment variable name. |
+| `arg` | Command-line argument name. |
+| `required` | Marks a field as required. |
+
+---
+
+# config
+
+Defines the configuration key used when loading values from a configuration source.
+
+```go
+type Config struct {
+    Host string `config:"host"`
+    Port int    `config:"port"`
+}
+```
+
+Example configuration:
+
+```json
+{
+    "host": "localhost",
+    "port": 8080
+}
+```
+
+---
+
+# default
+
+Provides a default value for the field.
+
+The value is applied when no configuration, environment variable, or command-line argument provides a value.
 
 ```go
 type Config struct {
@@ -13,84 +59,221 @@ type Config struct {
 }
 ```
 
-```go
-cfg := gonfig.New[Config]()
-
-fmt.Println(cfg.Host) // localhost
-fmt.Println(cfg.Port) // 8080
-```
-
----
-
-## Default Values
-
-Default values are applied automatically when a new object is created.
+Result:
 
 ```go
-type Server struct {
-    Address string `default:"127.0.0.1"`
-    Port    int    `default:"3000"`
+Config{
+    Host: "localhost",
+    Port: 8080,
 }
-
-server := gonfig.New[Server]()
 ```
 
 ---
 
-## Supported Types
+# env
 
-The `default` tag can be used with any supported Go type.
-
-For example:
+Maps a field to an environment variable.
 
 ```go
 type Config struct {
-    Enabled bool    `default:"true"`
-    Retries int     `default:"3"`
-    Timeout float64 `default:"1.5"`
+    Host string `env:"APP_HOST"`
+    Port int    `env:"APP_PORT"`
+}
+```
+
+Environment:
+
+```bash
+export APP_HOST=localhost
+export APP_PORT=8080
+```
+
+Result:
+
+```go
+Config{
+    Host: "localhost",
+    Port: 8080,
 }
 ```
 
 ---
 
-## Nested Structs
+# arg
 
-Default values are applied recursively.
+Maps a field to a command-line argument.
+
+```go
+type Config struct {
+    Host string `arg:"host"`
+    Port int    `arg:"port"`
+}
+```
+
+Run:
+
+```bash
+app --host=localhost --port=8080
+```
+
+Result:
+
+```go
+Config{
+    Host: "localhost",
+    Port: 8080,
+}
+```
+
+---
+
+# required
+
+Marks a field as required.
+
+If the field remains unset after all value sources have been processed, Gonfig returns an error.
+
+```go
+type Config struct {
+    APIKey string `required:"true"`
+}
+```
+
+If no value is provided:
+
+```
+required field "APIKey" is missing
+```
+
+---
+
+# Combining Tags
+
+Tags are designed to work together.
+
+```go
+type Config struct {
+    Host string `config:"host" env:"APP_HOST" arg:"host" default:"localhost"`
+    Port int    `config:"port" env:"APP_PORT" arg:"port" default:"8080"`
+}
+```
+
+Gonfig checks every available source until a value is found.
+
+---
+
+# Multiple Tags with Required
+
+```go
+type Config struct {
+    APIKey string `env:"API_KEY" arg:"api-key" required:"true"`
+}
+```
+
+If the value exists in either:
+
+- Environment variables
+- Command-line arguments
+
+the field is populated successfully.
+
+Otherwise, Gonfig returns an error because the field is required.
+
+---
+
+# Nested Structs
+
+Tags work the same way inside nested structs.
 
 ```go
 type Database struct {
     Host string `default:"localhost"`
+    Port int    `default:"5432"`
 }
 
 type Config struct {
     Database Database
 }
-
-cfg := gonfig.New[Config]()
 ```
 
-The nested `Database.Host` field will be initialized with `"localhost"`.
+Nested structs are processed recursively.
 
 ---
 
-## Example
+# Supported Tag Combinations
 
 ```go
-type App struct {
-    Name    string `default:"My Application"`
-    Version string `default:"1.0.0"`
-    Debug   bool   `default:"false"`
+type Config struct {
+    Name string `default:"Guest"`
+
+    Host string `env:"APP_HOST"`
+
+    Port int `arg:"port"`
+
+    APIKey string `required:"true"`
+
+    URL string `config:"url"`
+
+    Username string `config:"username" env:"DB_USER"`
+
+    Password string `env:"DB_PASS" required:"true"`
+
+    Timeout int `default:"30" arg:"timeout"`
+
+    Address string `config:"address" default:"localhost"`
+
+    Token string `config:"token" env:"TOKEN" arg:"token" required:"true"`
 }
-
-app := gonfig.New[App]()
-
-fmt.Println(app.Name)
-fmt.Println(app.Version)
-fmt.Println(app.Debug)
 ```
+
+Any combination of supported tags may be used on the same field.
 
 ---
 
-# Next
+# Tag Processing
 
-Continue to **Supported Types** to see which Go types Gonfig can initialize and populate.
+For each field, Gonfig processes tags in the following order:
+
+1. `default`
+2. `config`
+3. `env`
+4. `arg`
+5. `required`
+
+Each step may overwrite the previous value.
+
+This allows sensible defaults while still giving higher-priority sources the ability to override them.
+
+---
+
+# Example
+
+```go
+type Config struct {
+    Host string `default:"localhost" env:"HOST" arg:"host"`
+    Port int    `default:"8080" env:"PORT"`
+}
+```
+
+Given:
+
+```bash
+export HOST=production.example.com
+```
+
+Running:
+
+```bash
+app --host=127.0.0.1
+```
+
+Produces:
+
+```go
+Config{
+    Host: "127.0.0.1",
+    Port: 8080,
+}
+```
+
+The default value is applied first, the environment variable overrides it, and the command-line argument overrides the environment variable.
