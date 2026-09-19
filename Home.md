@@ -40,7 +40,7 @@ Instead of maintaining separate configuration files and parsing logic, you defin
 Install Gonfig using Go modules:
 
 ```bash
-go get github.com/vrianta/gonfig/v1
+go get github.com/vrianta/gonfig/v1@v1.1.0
 ```
 
 Import the package:
@@ -67,7 +67,7 @@ import (
 var Config = gonfig.New[struct {
     Host   string `env:"APP_HOST" default:"localhost"`
     Port   int    `env:"APP_PORT" default:"8080"`
-    Debug  bool   `arg:"debug" default:"false"`
+    Debug  bool   `arg:"debug" default:"false" description:"Output Debug logs in console"`
     ApiKey string `env:"APP_API_KEY" required:"true"`
 }](true)
 
