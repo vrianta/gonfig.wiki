@@ -7,6 +7,7 @@ They allow you to define:
 - Environment variable names
 - Command-line arguments
 - Required fields
+- Description of the vriable
 
 Gonfig reads these tags automatically and applies them in the correct order.
 
@@ -16,40 +17,17 @@ Gonfig reads these tags automatically and applies them in the correct order.
 
 | Tag | Description |
 |------|-------------|
-| `config` | Configuration key name. |
 | `default` | Default value when nothing else provides one. |
 | `env` | Environment variable name. |
 | `arg` | Command-line argument name. |
 | `required` | Marks a field as required. |
-
----
-
-# config
-
-Defines the configuration key used when loading values from a configuration source.
-
-```go
-type Config struct {
-    Host string `config:"host"`
-    Port int    `config:"port"`
-}
-```
-
-Example configuration:
-
-```json
-{
-    "host": "localhost",
-    "port": 8080
-}
-```
+| `description` | Description of the variable |
 
 ---
 
 # default
 
 Provides a default value for the field.
-
 The value is applied when no configuration, environment variable, or command-line argument provides a value.
 
 ```go
@@ -147,14 +125,55 @@ required field "APIKey" is missing
 
 ---
 
+# description
+
+Maps a field to a command-line argument.
+
+```go
+type Config struct {
+    Host string `arg:"host" description:"Host of the server"`
+    Port int    `arg:"port" description:"port for the server"`
+}
+```
+
+RUN: 
+```bash
+app --help
+```
+
+Result:
+
+Maps a field to a command-line argument.
+
+```go
+type Config struct {
+    Host string `arg:"host" description:"Host of the server"`
+    Port int    `arg:"port" description:"port for the server"`
+}
+```
+
+RUN: 
+```bash
+app --help
+```
+
+Result:
+
+| FIELD | FLAG | ENV VAR | DEFAULT | REQUIRED | DESCRIPTION |
+|---|---|---|---|---|---|
+| Host | --host | - | - | false | Host of the server |
+| Port | --port | - | - | false | port for the server |
+
+---
+
 # Combining Tags
 
 Tags are designed to work together.
 
 ```go
 type Config struct {
-    Host string `config:"host" env:"APP_HOST" arg:"host" default:"localhost"`
-    Port int    `config:"port" env:"APP_PORT" arg:"port" default:"8080"`
+    Host string `env:"APP_HOST" arg:"host" default:"localhost"`
+    Port int    `env:"APP_PORT" arg:"port" default:"8080"`
 }
 ```
 
@@ -212,17 +231,17 @@ type Config struct {
 
     APIKey string `required:"true"`
 
-    URL string `config:"url"`
+    URL string
 
-    Username string `config:"username" env:"DB_USER"`
+    Username string `env:"DB_USER"`
 
     Password string `env:"DB_PASS" required:"true"`
 
     Timeout int `default:"30" arg:"timeout"`
 
-    Address string `config:"address" default:"localhost"`
+    Address string `default:"localhost"`
 
-    Token string `config:"token" env:"TOKEN" arg:"token" required:"true"`
+    Token string `env:"TOKEN" arg:"token" required:"true"`
 }
 ```
 
@@ -235,10 +254,10 @@ Any combination of supported tags may be used on the same field.
 For each field, Gonfig processes tags in the following order:
 
 1. `default`
-2. `config`
-3. `env`
-4. `arg`
-5. `required`
+2. `env`
+3. `arg`
+4. `required`
+5. `description` 
 
 Each step may overwrite the previous value.
 
