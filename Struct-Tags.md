@@ -127,7 +127,8 @@ required field "APIKey" is missing
 
 # description
 
-Maps a field to a command-line argument.
+Adds a field description to the generated help table. It does not populate the
+field or change its value.
 
 ```go
 type Config struct {
@@ -141,18 +142,8 @@ RUN:
 app --help
 ```
 
-Result:
+Run:
 
-Maps a field to a command-line argument.
-
-```go
-type Config struct {
-    Host string `arg:"host" description:"Host of the server"`
-    Port int    `arg:"port" description:"port for the server"`
-}
-```
-
-RUN: 
 ```bash
 app --help
 ```
@@ -253,13 +244,13 @@ Any combination of supported tags may be used on the same field.
 
 For each field, Gonfig processes tags in the following order:
 
-1. `default`
-2. `env`
-3. `arg`
+1. `env`
+2. `arg`
+3. `default`
 4. `required`
-5. `description` 
 
-Each step may overwrite the previous value.
+`description` is metadata used only for help output. The first successful
+source wins; a later source does not overwrite it.
 
 This allows sensible defaults while still giving higher-priority sources the ability to override them.
 
@@ -295,4 +286,6 @@ Config{
 }
 ```
 
-The default value is applied first, the environment variable overrides it, and the command-line argument overrides the environment variable.
+The environment variable takes precedence over the command-line argument, and
+the command-line argument takes precedence over the default value. Therefore,
+the resulting `Host` is `production.example.com`.

@@ -6,7 +6,7 @@ This guide explains how to install Gonfig and add it to your Go project.
 
 Before installing Gonfig, ensure you have:
 
-- Go 1.18 or later (Generics support is required)
+- Go 1.24.3 or later
 - Go Modules enabled
 
 You can verify your Go installation by running:
@@ -115,7 +115,7 @@ Then install Gonfig again.
 
 ## Go Version Too Old
 
-Gonfig uses Go generics, which require Go 1.18 or newer.
+This release requires Go 1.24.3 or newer.
 
 Check your version:
 

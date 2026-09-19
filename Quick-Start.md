@@ -25,7 +25,7 @@ var Config = gonfig.New[struct {
 	Host   string `env:"APP_HOST" default:"localhost"`
 	Port   int    `env:"APP_PORT" default:"8080"`
 	Debug  bool   `arg:"debug" default:"false"`
-	ApiKey string `env:"APP_API_KEY" required:"true"`
+	APIKey string `env:"APP_API_KEY" required:"true"`
 }](true)
 ```
 
@@ -53,7 +53,7 @@ func main() {
 	fmt.Println("Host:", Config.Host)
 	fmt.Println("Port:", Config.Port)
 	fmt.Println("Debug:", Config.Debug)
-	fmt.Println("API Key:", Config.ApiKey)
+	fmt.Println("API Key:", Config.APIKey)
 }
 ```
 
@@ -155,7 +155,7 @@ Some configuration values should always be provided.
 Mark them as required.
 
 ```go
-ApiKey string `env:"APP_API_KEY" required:"true"`
+APIKey string `env:"APP_API_KEY" required:"true"`
 ```
 
 If the field remains empty after processing all tags, Gonfig reports an error or panics depending on the `crashOnFail` argument passed to `gonfig.New()`.
@@ -190,7 +190,7 @@ var Config = gonfig.New[struct {
 	Host   string `env:"APP_HOST" default:"localhost"`
 	Port   int    `env:"APP_PORT" default:"8080"`
 	Debug  bool   `arg:"debug" default:"false"`
-	ApiKey string `env:"APP_API_KEY" required:"true"`
+	APIKey string `env:"APP_API_KEY" required:"true"`
 }](true)
 
 func main() {
@@ -222,8 +222,8 @@ Server starting at localhost:8080 (debug=true)
 
 Now that you've created your first configuration, continue with the following guides:
 
-- **Configuration Tags** – Learn how each struct tag works.
+- **Struct Tags** – Learn how each struct tag works.
 - **Environment Variables** – Load configuration from your environment.
-- **Command-line Arguments** – Configure your application using CLI flags.
+- **Examples** – See common configuration patterns.
 - **Default Values** – Provide sensible fallback values.
 - **Required Fields** – Validate mandatory configuration.

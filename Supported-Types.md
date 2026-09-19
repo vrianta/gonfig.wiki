@@ -143,6 +143,22 @@ Each nested field is processed using the same rules as the parent struct.
 
 ---
 
+# Pointer Types
+
+Pointers to the supported scalar types are supported. Gonfig allocates a
+pointer when a value is supplied by `env`, `arg`, or `default`. An unset
+pointer remains nil.
+
+```go
+type Config struct {
+    Host  *string `env:"APP_HOST" default:"localhost"`
+    Port  *int    `default:"8080"`
+    Debug *bool   `default:"true"`
+}
+```
+
+---
+
 # Unsupported Types
 
 The following types are **not currently supported**:
@@ -150,7 +166,6 @@ The following types are **not currently supported**:
 - Arrays
 - Slices
 - Maps
-- Pointers
 - Interfaces
 - Channels
 - Functions
@@ -174,11 +189,11 @@ Using unsupported types with `default`, `env`, or `arg` tags will result in an e
 | Arrays | ❌ |
 | Slices | ❌ |
 | Maps | ❌ |
-| Pointers | ❌ |
+| Pointers to supported scalar types | ✅ |
 | Interfaces | ❌ |
 
 ---
 
 # Next
 
-Continue to **Runtime Object Creation** to learn how Gonfig can initialize structs anywhere in your application, not just during startup.
+Continue to **Examples** to learn how Gonfig can initialize structs in different parts of your application.

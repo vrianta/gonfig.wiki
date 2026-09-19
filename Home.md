@@ -45,7 +45,7 @@ Instead of maintaining separate configuration files and parsing logic, you defin
 
 # Default Arguments
 
-* `-help\--help`: Help statement is automatically generated for the configs user can access them just buy passing -help or --help flag
+* `-help` or `--help`: Prints a generated table of the configuration fields when passed to the application.
 
 ---
 
@@ -82,7 +82,7 @@ var Config = gonfig.New[struct {
     Host   string `env:"APP_HOST" default:"localhost"`
     Port   int    `env:"APP_PORT" default:"8080"`
     Debug  bool   `arg:"debug" default:"false" description:"Output Debug logs in console"`
-    ApiKey string `env:"APP_API_KEY" required:"true"`
+    APIKey string `env:"APP_API_KEY" required:"true"`
 }](true)
 
 func main() {
@@ -95,7 +95,7 @@ With this configuration:
 - `Host` is loaded from `APP_HOST`
 - `Port` is loaded from `APP_PORT`
 - `Debug` is read from the `--debug` command-line flag
-- `ApiKey` is required and must be provided
+- `APIKey` is required and must be provided
 
 ---
 
@@ -116,4 +116,4 @@ This predictable order ensures every field receives the correct value before val
 
 If you're new to Gonfig, continue with the **Installation** and **Quick Start** guides.
 
-If you're already using Gonfig, explore the **Configuration Tags** and **API Reference** sections to learn more about the available features.
+If you're already using Gonfig, explore the **Struct Tags** and **API Reference** sections to learn more about the available features.

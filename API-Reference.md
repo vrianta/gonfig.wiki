@@ -1,6 +1,6 @@
 # API Reference
 
-This page documents the public API exposed by Gonfig v1.1.
+This page documents the public API exposed by Gonfig v1.1.0.
 
 ## Overview
 
@@ -60,7 +60,7 @@ Signature:
 func Parse[T any](ctx *T, crashOnFail bool) (*T, error)
 ```
 
-`ctx` must be a non-nil pointer to a struct. Passing a nil pointer, a pointer to a non-struct, or a struct containing an unexported field returns an error. Nested structs are processed recursively.
+`ctx` must be a non-nil pointer to a struct. Passing a nil pointer, a pointer to a non-struct, or a struct containing an unexported field returns an error. Nested structs are processed recursively. Invalid source values are skipped by the current parser; use validation and required fields to detect missing values.
 
 When `crashOnFail` is `true`, a missing required value causes a panic. Otherwise, `Parse` returns an error.
 
@@ -205,7 +205,7 @@ func main() {
 
 ## Version
 
-This reference describes the v1.1 API. The module path is:
+This reference describes the v1.1.0 API. The module path is:
 
 ```text
 github.com/vrianta/gonfig/v1
