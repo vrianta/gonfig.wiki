@@ -12,7 +12,7 @@ Import the v1 package with:
 import gonfig "github.com/vrianta/gonfig/v1"
 ```
 
-The package name is `structparser`, so using the `gonfig` import alias is recommended in application code.
+The package name is `gonfig`, so using the `gonfig` import alias is recommended in application code.
 
 ## New
 
