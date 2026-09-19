@@ -35,6 +35,20 @@ Instead of maintaining separate configuration files and parsing logic, you defin
 
 ---
 
+# Tags
+
+1. `default`
+2. `env`
+3. `arg`
+4. `required`
+5. `description` 
+
+# Default Arguments
+
+* `-help\--help`: Help statement is automatically generated for the configs user can access them just buy passing -help or --help flag
+
+---
+
 # Installation
 
 Install Gonfig using Go modules:
