@@ -54,7 +54,7 @@ Instead of maintaining separate configuration files and parsing logic, you defin
 Install Gonfig using Go modules:
 
 ```bash
-go get github.com/vrianta/gonfig/v1@v1.1.0
+go get github.com/vrianta/gonfig/v1@v1.1
 ```
 
 Import the package:

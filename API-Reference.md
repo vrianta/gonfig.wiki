@@ -1,6 +1,6 @@
 # API Reference
 
-This page documents the public API exposed by Gonfig v1.1.0.
+This page documents the public API exposed by Gonfig v1.1.
 
 ## Overview
 
@@ -205,7 +205,7 @@ func main() {
 
 ## Version
 
-This reference describes the v1.1.0 API. The module path is:
+This reference describes the v1.1 API. The module path is:
 
 ```text
 github.com/vrianta/gonfig/v1
